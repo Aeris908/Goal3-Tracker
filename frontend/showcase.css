@@ -1,0 +1,47 @@
+html.showcase-page,body.showcase-mode{background:#0b111d}
+#showcase-controls{
+  position:fixed;z-index:110;right:20px;top:14px;display:flex;flex-wrap:wrap;
+  justify-content:flex-end;gap:6px;max-width:calc(100% - 24px);
+}
+#showcase-controls button{
+  padding:8px 14px;border:1px solid #627697;border-radius:6px;
+  background:#18253b;color:#eef4fb;font-size:14px;font-weight:650;min-height:36px;
+}
+#showcase-controls button:hover,#showcase-controls button[aria-pressed="true"]{
+  background:#ffdc8c;border-color:#ffdc8c;color:#18253b;
+}
+body.showcase-mode main{background:#121a34}
+#showcase-caption{
+  position:absolute;left:24px;bottom:18px;z-index:2;
+  color:#d0dded;font-size:24px;font-weight:650;
+}
+#showcase-pitch{
+  position:absolute;inset:85px 350px 82px;display:grid;grid-template-rows:1fr auto;
+  gap:12px;text-align:center;color:#d0dded;font-size:22px;
+}
+.showcase-mode.break-mode #showcase-pitch{display:none}
+.showcase-field{
+  position:relative;border:4px solid #bdebd1;border-radius:4px;
+  background:repeating-linear-gradient(90deg,#215947 0 10%,#286650 10% 20%);
+  box-shadow:0 0 0 16px #193d37,0 12px 46px #0007;
+}
+.showcase-field::before{
+  content:"";position:absolute;left:50%;top:0;bottom:0;border-left:4px solid #bdebd1;
+}
+.showcase-field::after{
+  content:"";position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;
+  translate:-50% -50%;border:4px solid #bdebd1;border-radius:50%;
+}
+.pitch-spot{position:absolute;top:29%;width:18%;height:42%;border:4px solid #bdebd1}
+.pitch-spot.home{left:-4px}
+.pitch-spot.away{right:-4px}
+.pitch-player,.pitch-ball{
+  position:absolute;z-index:1;border-radius:50%;translate:-50% -50%;
+  border:3px solid #111d2d;box-shadow:0 4px 10px #0008;
+}
+.pitch-player{width:43px;height:43px}
+.pitch-player.home{left:53%;top:42%;background:#8fcdff;transition:left .5s}
+.pitch-player.away{left:72%;top:54%;background:#ffad98}
+.pitch-ball{left:56%;top:46%;width:25px;height:25px;background:#f7fbff;transition:left .6s,top .6s}
+.showcase-scored .pitch-player.home{left:65%}
+.showcase-scored .pitch-ball{left:98%;top:53%}

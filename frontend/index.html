@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>Goal 4 — минибатл</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/broadcast.css">
+  <link rel="stylesheet" href="/arena.css">
+  <link rel="stylesheet" href="/showcase.css">
+  <link rel="stylesheet" href="/material.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="tracker-app">
+  <div class="app-bar">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Goal 4, главная"><span class="brand-ball" aria-hidden="true">G4</span><span class="brand-name">Goal 4 Tracker</span></a>
+    <a href="/archive" target="_blank" rel="noopener">Архив</a>
+    <div class="connection"><span id="connection-dot" class="dot"></span><span id="connection">Подключение к трекеру…</span><button class="icon-button" id="refresh" type="button" aria-label="Обновить данные">↻</button><button class="topbar-button" id="reconnect" type="button">Подключиться</button></div>
+  </header>
+  <nav class="broadcast-toolbar" aria-label="Управление трекером"><div>
+    <button id="arena-break" type="button" title="Ctrl+Shift+F9 в отдельном окне стрима Windows">Перерыв</button>
+    <button id="obs-link" type="button">Ссылка для OBS</button>
+    <button id="stream-options" type="button" aria-expanded="false" aria-controls="stream-tools">Настройки</button>
+    <div id="stream-tools">
+      <button id="stream-new" type="button">Новый минибатл</button>
+      <button id="stream-recover" type="button" hidden>Возобновить запись</button>
+      <button id="swap-controller-teams" type="button">Сменить стороны вручную</button>
+      <button id="view-toggle" type="button">Рамка стрима</button>
+      <button id="overlay-toggle" type="button">Прозрачный фон</button>
+      <button class="topbar-button" id="exit" type="button">Закрыть трекер</button>
+      <button id="hide-panel" type="button" title="Скрыть панель: H, когда это окно активно">Скрыть · H</button>
+    </div>
+  </div></nav>
+  </div>
+  <details id="stream-preflight" open>
+    <summary><span>Проверка эфира</span><span id="stream-recording" role="status">Подключение к трекеру…</span></summary>
+    <dl>
+      <dt>Mednafen</dt><dd id="preflight-connection">Проверяем связь…</dd>
+      <dt>Серия</dt><dd id="preflight-series">—</dd>
+      <dt>Последний кадр</dt><dd id="preflight-frame">Кадров пока нет</dd>
+      <dt>Сохранённый итог</dt><dd id="preflight-saved">Завершённых матчей пока нет</dd>
+    </dl>
+  </details>
+  <button id="restore-panel" type="button" hidden>Вернуть панель · H</button>
+  <button id="scene-fullscreen" class="scene-fit" type="button">На весь экран</button>
+  <nav id="showcase-controls" aria-label="Управление показом" hidden>
+    <button id="showcase-match" type="button" aria-pressed="true">Матч</button>
+    <button id="showcase-goal" type="button">Показать гол</button>
+    <button id="showcase-break" type="button" aria-pressed="false">Перерыв</button>
+    <button id="showcase-fullscreen" type="button">На весь экран</button>
+  </nav>
+  <main>
+    <p id="stream-connection" class="stream-connection" role="status">Ожидание Mednafen</p>
+    <section id="broadcast-frame" aria-label="Обрамление игры">
+      <div id="showcase-pitch" aria-hidden="true" hidden>
+        <div class="showcase-field">
+          <span class="pitch-spot home"></span><span class="pitch-spot away"></span>
+          <span class="pitch-player home"></span><span class="pitch-player away"></span>
+          <span class="pitch-ball"></span>
+        </div>
+        <p>Схема игрового поля</p>
+      </div>
+      <p id="showcase-caption" hidden>Goal 4 Tracker · демонстрационные данные</p>
+      <section class="game-hud" aria-label="Текущий матч" hidden>
+        <div class="game-hud-meta"><span id="game-hud-match"></span></div>
+        <div class="game-hud-score">
+          <strong id="game-hud-score" class="score-pair"><span id="game-hud-score-home" class="home"></span> <i class="score-separator">:</i> <span id="game-hud-score-away" class="away"></span></strong>
+          <span id="game-hud-home" class="home"></span>
+          <span id="game-hud-away" class="away"></span>
+        </div>
+      </section>
+      <div class="arena-live">
+        <form id="side-names-form" class="arena-series">
+          <div class="arena-brand" aria-label="Goal 4">GOAL <b>4</b></div>
+          <div class="arena-caption"><strong id="arena-match-label">Ожидание матча</strong></div>
+          <label class="side-name home"><input aria-label="Команда слева" id="side-name-one" name="one" maxlength="80" placeholder="Команда 1" autocomplete="off"><span id="air-name-one" class="air-name">Команда 1</span></label>
+          <div class="arena-wins"><span>Победы в матчах</span><div class="arena-series-score score-pair"><b id="arena-wins-one">0</b> <i class="score-separator">:</i> <b id="arena-wins-two">0</b></div></div>
+          <label class="side-name away"><input aria-label="Команда справа" id="side-name-two" name="two" maxlength="80" placeholder="Команда 2" autocomplete="off"><span id="air-name-two" class="air-name">Команда 2</span></label>
+          <div class="arena-series-actions"><span id="arena-series-meta">Матчей: 0</span><button id="save-side-names" type="submit">Сохранить имена</button><button id="arena-break-main" type="button">Перерыв</button><span id="side-names-status" role="status"></span></div>
+        </form>
+        <div class="arena-game" aria-label="Прозрачная область для игры 1024 на 896"><div class="game-guide"><strong>Mednafen</strong><p>Игровая область</p></div></div>
+        <aside class="arena-rail">
+          <div class="arena-match"><h2>Текущий матч</h2><div class="arena-match-score score-pair" id="arena-score"><span id="arena-score-home" class="home">—</span> <i class="score-separator">:</i> <span id="arena-score-away" class="away">—</span></div></div>
+          <div class="arena-team home"><h3 id="arena-team-one">Команда 1</h3><ul id="arena-roster-one"><li>Участники появятся с началом игры</li></ul></div>
+          <div class="arena-team away"><h3 id="arena-team-two">Команда 2</h3><ul id="arena-roster-two"><li>Участники появятся с началом игры</li></ul></div>
+          <section class="arena-last-goal" aria-label="Последний гол" hidden><span id="last-goal-label">Последний гол</span><div><strong id="last-goal-author">Голов пока нет</strong><b id="last-goal-score" class="score-pair"><span id="last-goal-score-home">—</span> <i class="score-separator">:</i> <span id="last-goal-score-away">—</span></b></div><p id="last-goal-assist">Событие появится по ходу матча</p></section>
+          <button id="arena-edit-participants" type="button" class="button secondary">Редактировать ники</button>
+        </aside>
+        <aside class="arena-chat" aria-label="Область для чата OBS"><div class="chat-slot"><div class="chat-guide">Чат OBS</div></div></aside>
+      </div>
+      <section class="arena-recap" aria-labelledby="recap-title"><div class="recap-title"><div><span>Перерыв</span><h2 id="recap-title">Итоги серии</h2></div><p id="recap-meta">Наблюдаемые события минибатла</p></div><nav class="recap-tabs" aria-label="Статистика серии"><button type="button" data-recap="overview" aria-pressed="true">Обзор</button><button type="button" data-recap="comparison" aria-pressed="false">Все показатели</button><button type="button" data-recap="players" aria-pressed="false">Участники</button><button type="button" data-recap="matches" aria-pressed="false">Матчи и события</button><button id="arena-resume" type="button">Продолжить</button></nav><div class="recap-overview">
+        <section class="recap-series-board" aria-label="Счёт серии"><div class="recap-side home"><span>Сторона 1</span><h3 id="recap-side-one">Команда 1</h3></div><div class="recap-series-result"><span>Победы в матчах</span><div class="score-pair"><b id="recap-wins-one">0</b> <i class="score-separator">:</i> <b id="recap-wins-two">0</b></div><p id="recap-series-note">Завершённых матчей пока нет</p></div><div class="recap-side away"><span>Сторона 2</span><h3 id="recap-side-two">Команда 2</h3></div></section>
+        <div class="recap-comparison-heading"><h3>Команды в сравнении</h3><p id="recap-coverage">Показатели за наблюдаемую часть серии</p></div>
+        <div id="recap-charts" class="recap-charts"></div>
+        <section class="recap-recent" aria-labelledby="recap-recent-title"><h3 id="recap-recent-title">Последние матчи</h3><ol id="recap-recent-matches"></ol></section>
+      </div></section>
+    </section>
+    <section class="heading">
+      <div><div class="title-line"><h1 id="title">Минибатл</h1><span id="status" class="badge">Ожидание</span></div><p id="coverage">Общая статистика всей серии матчей</p></div>
+      <div class="actions"><button id="new" class="button secondary" type="button">Новый минибатл</button><button id="finish" class="button secondary" type="button">Завершить</button><button id="break" class="button primary" type="button">Перерыв</button></div>
+    </section>
+    <p id="error" class="notice error" role="alert" hidden></p>
+    <div id="recovery-note" class="notice recovery" hidden><p id="recovery-message">Предыдущее наблюдение прервано. Сохранённая часть матча остаётся в итогах.</p><button id="recover-next" class="button secondary" type="button">Собирать со следующего матча</button></div>
+    <p id="break-note" class="notice" hidden><strong>Перерыв.</strong> Разбираем всю серию. Сбор статистики продолжается, если игра идёт. Нажмите «Продолжить», чтобы вернуться к матчу.</p>
+
+    <p id="empty-note" class="notice" hidden></p>
+    <div class="match-layout">
+      <section class="panel live-panel" aria-labelledby="live-title"><div class="panel-heading"><h2 id="live-title">Текущий матч</h2><span id="live-phase" class="muted">Ожидание игры</span></div><div class="live-score"><span id="live-team-one">Команда 1</span><strong id="live-score">— : —</strong><span id="live-team-two">Команда 2</span></div><p id="live-meta" class="muted">Подключитесь к Mednafen и начните матч.</p></section>
+      <section class="panel history-panel" aria-labelledby="history-title"><div class="panel-heading"><h2 id="history-title">Матчи минибатла</h2><span id="history-count" class="muted">0</span></div><ol id="history" class="history"><li class="empty">Матчей пока нет. Результаты сохранятся здесь автоматически.</li></ol><p class="data-note">Текущий матч входит в общие показатели один раз. Победы учитываются после завершения матча.</p></section>
+    </div>
+
+    <section class="series-board" aria-labelledby="series-title">
+      <div class="board-heading"><h2 id="series-title">Вся серия</h2><span id="match-count">0 завершённых матчей</span></div>
+      <div class="series-summary">
+      <div class="series-score"><div class="side side-one"><span class="side-symbol" aria-hidden="true">●</span><h3>Сторона 1</h3><span id="goals-one">0 голов за серию</span></div><div class="wins"><div class="wins-label">Победы в матчах</div><div class="big-score"><span id="wins-one">0</span><span class="score-divider">:</span><span id="wins-two">0</span></div><div id="draws">Ничьих: 0</div></div><div class="side side-two"><span class="side-symbol" aria-hidden="true">●</span><h3>Сторона 2</h3><span id="goals-two">0 голов за серию</span></div></div>
+      </div>
+      <div class="comparison" id="comparison" aria-label="Сравнение сторон"></div>
+      <button class="button secondary" id="comparison-toggle" type="button" aria-expanded="false" aria-controls="comparison">Все показатели</button>
+      <p class="data-note">Владение взвешено по времени контроля. Удары, сейвы и персональные события — оценка по наблюдениям игры. Попытки передач пока не распознаются отдельно.</p>
+    </section>
+
+    <section class="panel environment-panel" aria-labelledby="environment-title"><div class="panel-heading"><div><h2 id="environment-title">Поле, погода и суперы</h2><p class="muted">Текущее состояние и накопленные события минибатла.</p></div></div><p id="environment-current" class="environment-current">Ожидание данных игры.</p><div class="environment-columns"><div><h3>Погода за минибатл</h3><ul id="weather-history"></ul><p id="environment-effects" class="muted"></p><h3>Состояние мяча</h3><ul id="ball-history"></ul></div><div><h3 id="super-count">Суперы</h3><p class="muted">Срабатывания детектора по памяти игры; названия неизвестных кодов сохранены без догадок.</p><ol id="super-history" class="super-history"></ol></div></div></section>
+
+    <section class="panel participants-panel" aria-labelledby="players-title"><div class="panel-heading"><div><h2 id="players-title">Участники за весь минибатл</h2><p class="muted">Имена закрепляются за контроллерами. Смена игровой сборной не обнуляет результат.</p></div><button id="edit-participants" class="button secondary" type="button">Настроить участников</button></div><div class="table-scroll" tabindex="0" aria-label="Таблица статистики участников"><table><thead><tr><th>Участник</th><th>Матчи</th><th>Голы</th><th>Ассисты</th><th>Успешные пасы</th><th>Приёмы</th><th>Отборы</th><th>Перехваты</th><th>Потери</th><th>Владение</th></tr></thead><tbody id="players"><tr><td colspan="10" class="empty">Статистика участников появится после начала игры.</td></tr></tbody></table></div></section>
+
+    <section class="facts-section" aria-labelledby="facts-title"><div class="facts-heading"><div><h2 id="facts-title">Что запомнилось в серии</h2><p class="muted">Факты по накопленной статистике. В перерыве — полный разбор.</p></div><button id="facts-toggle" class="button secondary" aria-expanded="false" type="button">Показать все</button></div><div id="facts" class="facts"><p class="empty">Сыграйте матч — здесь появятся лидеры и факты минибатла.</p></div></section>
+    <footer><span id="updated">Данные ещё не получены</span><span>Goal 4 Tracker · данные сохраняются на этом компьютере</span></footer>
+  </main>
+  <dialog id="obs-dialog" aria-labelledby="obs-title">
+    <div class="panel-heading"><h2 id="obs-title">Источник для OBS</h2><form method="dialog"><button class="icon-button" type="submit" aria-label="Закрыть">×</button></form></div>
+    <label for="obs-layout">Вид сцены</label>
+    <select id="obs-layout">
+      <option value="full-game">Игра по центру с компактным табло</option>
+      <option value="frame">Игра слева, панель справа</option>
+    </select>
+    <ol id="obs-setup">
+      <li id="obs-game-placement"></li>
+      <li>Добавь источник «Браузер» размером 1920 × 1080. Сними отметку «Локальный файл», вставь адрес ниже в поле URL и поставь источник выше захвата игры.</li>
+      <li id="obs-chat-setup">Для чата добавь к этому URL <code>&amp;chat=1</code>. Создай отдельный источник «Браузер» со ссылкой на виджет чата. Размер 683 × 278, позиция X = 1216, Y = 781. В списке источников поставь чат под трекером. В перерыве итоги закроют чат.</li>
+      <li>Начни матч, чтобы проверить табло. Кнопка «Перерыв» в этом окне покажет зрителям итоги серии, а «Продолжить» вернёт игру.</li>
+    </ol>
+    <label for="obs-url">Адрес источника</label>
+    <input id="obs-url" readonly>
+    <div class="dialog-actions"><span id="obs-copy-status" role="status"></span><button id="obs-copy" class="button primary" type="button">Копировать</button></div>
+  </dialog>
+  <dialog id="participants-dialog" aria-labelledby="participants-title"><form id="participants-form"><div class="panel-heading"><h2 id="participants-title">Ники участников</h2><button id="close-participants" class="icon-button" type="button" aria-label="Закрыть">×</button></div><p class="muted">Сначала подтягиваем ник из игры. Если он не найден, впишите вручную. Сохранённое вручную имя больше не меняется автоматически. Вы сами можете отредактировать его здесь; очистка поля снова разрешает автоподстановку.</p><div id="participant-fields" class="participant-fields"></div><p id="participant-error" class="error" role="alert" hidden></p><div class="dialog-actions"><button id="cancel-participants" type="button" class="button secondary">Отмена</button><button type="submit" class="button primary">Сохранить состав</button></div></form></dialog>
+  <dialog id="action-dialog" aria-labelledby="action-title" aria-describedby="action-description">
+    <form method="dialog">
+      <div class="panel-heading"><h2 id="action-title"></h2></div>
+      <p id="action-description" class="muted"></p>
+      <label id="action-title-field" hidden>Название серии<input class="md-field" id="action-series-title" autocomplete="off"></label>
+      <div class="dialog-actions">
+        <button class="button primary" id="action-accept" value="accept"></button>
+        <button class="button secondary" value="cancel" autofocus>Отмена</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
+
