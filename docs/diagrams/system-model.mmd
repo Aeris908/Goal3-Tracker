@@ -1,0 +1,63 @@
+flowchart LR
+  EXT_MEDNAFEN["Mednafen<br/>RAM / WRAM"]
+
+  subgraph CAPTURE [Захват и производное состояние]
+    direction LR
+    MOD_MEMORY["Memory adapter<br/>run_tracker.py"]
+    MOD_MONITOR["Live monitor<br/>goal4.py"]
+    MOD_STATE["СостояниеМатча<br/>authoritative state"]
+    MOD_SPATIAL["Positions / SpatialAnalysis<br/>exact + estimated"]
+    MOD_NETPLAY["Netplay observer<br/>read-only"]
+  end
+
+  subgraph PRESENTATION [Локальный UI и управление]
+    direction LR
+    MOD_WEB["TrackerWeb<br/>HTTP / snapshots"]
+    MOD_STORE["MiniBattleStore<br/>series state"]
+    MOD_TK["Tkinter dashboard<br/>desktop_dashboard.py"]
+    MOD_FRONTEND["Browser frontend<br/>frontend/"]
+    MOD_STREAM["Stream window<br/>stream_window.py"]
+    EXT_BROWSER["Браузер / Edge"]
+    EXT_OBS["OBS"]
+  end
+
+  subgraph PERSISTENCE [Запись и offline]
+    direction LR
+    MOD_CODEC["Telemetry codec<br/>live + offline"]
+    MOD_ARCHIVE["АрхивМатчей<br/>flat match archive"]
+    MOD_REPLAY["Replay renderer<br/>match_replay.py"]
+    STORE_DELTAS["Telemetry deltas<br/>match_deltas.jsonl"]
+    STORE_LIVE["Live / checkpoint<br/>export root"]
+    STORE_MATCH["Match artifacts<br/>root + export/matches"]
+    STORE_MINIBATTLE["MiniBattle series<br/>export/minibattles"]
+  end
+
+  EXT_MEDNAFEN -->|"E_MEDNAFEN_TRACKER_MEMORY"| MOD_MEMORY
+  MOD_MEMORY -->|"E_MEMORY_FRAME_CAPTURE"| MOD_MONITOR
+  MOD_MONITOR -->|"E_MONITOR_STATE_FRAME"| MOD_STATE
+  MOD_STATE -->|"E_STATE_SPATIAL_OBSERVE"| MOD_SPATIAL
+  MOD_NETPLAY -->|"E_NETPLAY_MONITOR_SNAPSHOT"| MOD_MONITOR
+
+  MOD_MONITOR -->|"E_MONITOR_WEB_PUBLISH"| MOD_WEB
+  MOD_WEB -->|"E_WEB_STORE_UPDATE"| MOD_STORE
+  MOD_WEB -->|"E_WEB_LIVE_CHECKPOINT"| STORE_LIVE
+  MOD_MONITOR -->|"E_MONITOR_LIVE_FILES"| STORE_LIVE
+  MOD_WEB -->|"E_WEB_FRONTEND_HTTP"| MOD_FRONTEND
+  MOD_FRONTEND -->|"E_TRACKER_BROWSER_UI"| EXT_BROWSER
+  EXT_BROWSER -->|"E_BROWSER_TRACKER_CONTROL"| MOD_WEB
+  MOD_WEB -->|"E_WEB_TK_SNAPSHOT"| MOD_TK
+  MOD_TK -->|"E_TK_WEB_COMMAND"| MOD_WEB
+  MOD_TK -->|"E_TK_STREAM_LAUNCH"| MOD_STREAM
+  MOD_STREAM -->|"E_STREAM_EDGE_LAUNCH"| EXT_BROWSER
+  MOD_WEB -->|"E_TRACKER_OBS_SOURCE"| EXT_OBS
+  EXT_OBS -. E_OBS_MEDNAFEN_CAPTURE inferred .-> EXT_MEDNAFEN
+
+  MOD_MONITOR -->|"E_MONITOR_CODEC_ENCODE"| MOD_CODEC
+  MOD_CODEC -->|"E_CODEC_DELTAS_WRITE"| STORE_DELTAS
+  STORE_DELTAS -. E_DELTAS_CODEC_READ offline .-> MOD_CODEC
+  MOD_CODEC -. E_CODEC_STATE_OFFLINE .-> MOD_STATE
+  MOD_STATE -->|"E_STATE_ARCHIVE_REPORT"| MOD_ARCHIVE
+  MOD_ARCHIVE -->|"E_ARCHIVE_MATCH_WRITE"| STORE_MATCH
+  MOD_STATE -->|"E_STATE_REPLAY_REPORT"| MOD_REPLAY
+  MOD_REPLAY -->|"E_REPLAY_MATCH_WRITE"| STORE_MATCH
+  MOD_STORE -->|"E_STORE_MINIBATTLE_WRITE"| STORE_MINIBATTLE
