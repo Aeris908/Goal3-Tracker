@@ -1,0 +1,25 @@
+# Локальное окружение Python. Пересоздаётся по docs/BUILD_AND_TEST.md.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Рабочие данные программы: отчёты, телеметрия, архивы матчей и серии минибатла.
+# Создаются во время работы; часть файлов нужна тестам и tools/ (см. docs/BUILD_AND_TEST.md).
+export/
+
+# Артефакты сборки, тестов и экспорта.
+build/
+dist/
+output/
+
+# Логи и временные файлы.
+*.log
+tracker.lock
+
+# Настройки редакторов.
+.vscode/
+.idea/
+
+# Готовые EXE в корне (Goal4TrackerDesktop.exe, FieldMonitor.exe) не игнорируются:
+# это актуальный билд проекта.
